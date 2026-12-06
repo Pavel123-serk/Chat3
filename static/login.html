@@ -1,30 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RoboChat</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Log in · RoboChat</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-    <main>
-        <header class="header">
-            <h1>RoboChat</h1>
-        </header>
-        <form class="register-form" id="login-form">
-            <div class="register-formcontainer">
-                <h1 class="register-formtitle">Login page</h1>
-                <label for="login" class="register-formlabel">Login</label>
-                <input type="text" id="login" name="login" class="register-forminput" placeholder="Login">
-
-                <label for="password" class="register-formlabel">Password</label>
-                <input type="password" id="password" name="password" class="register-forminput" placeholder="Password">
-
-                <button type="submit" class="register-form__button">Submit</button>
-            </div>
-        </form>
-    </main>
+<body class="auth-page">
+  <main class="auth-layout">
+    <a class="brand auth-brand" href="/login"><span class="brand-mark">R</span><span>RoboChat</span></a>
+    <section class="auth-card">
+      <p class="eyebrow">WELCOME BACK</p>
+      <h1>Log in</h1>
+      <p class="auth-description">Sign in to continue to your conversations.</p>
+      <form id="login-form" class="auth-form">
+        <label for="login">Username</label>
+        <input id="login" name="login" type="text" placeholder="Your username" autocomplete="username" minlength="3" maxlength="20" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Your password" autocomplete="current-password" required>
+        <p class="form-message" id="form-message" role="alert"></p>
+        <button class="button button-primary button-full" type="submit">Log in</button>
+      </form>
+      <p class="auth-switch">Don't have an account? <a href="/register">Create one</a></p>
+    </section>
+    <p class="auth-footer">Simple conversations. Wherever you are.</p>
+  </main>
+  <script src="/auth.js" defer></script>
 </body>
-<script src="auth.js"></script>
 </html>
