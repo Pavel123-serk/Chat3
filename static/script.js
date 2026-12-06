@@ -1,181 +1,107 @@
-// alert('Welcome to Chat!');
-// const socket = io();
-// const messages = document.getElementById('messages');
-// const form = document.getElementById('form');
-// const input = document.getElementById('input');
+'use strict';
 
-// socket.on('all_messages', function(msgArray) {
-//     msgArray. forEach(msg => {
-//         let item = document.createElement('li');
-//         item.textContent = msg.login + ': ' + msg.content;
-//         messages.appendChild(item);
-//     });
-//     window.scrollTo(0, document.body.scrollHeight);
-// });
-
-// form.addEventListener('submit', function (e) {
-//     e.preventDefault();
-
-//     const message = input.value.trim();
-
-//     if (message) {
-//         socket.emit('new_message', message);
-//         input.value = '';
-//     }
-// });
-
-// socket.on('message', function (data) {
-//     const item = document.createElement('li');
-
-//     item.textContent = `${data.username}: ${data.message}`;
-
-//     messages.appendChild(item);
-
-//     window.scrollTo(0, document.body.scrollHeight);
-// });
-
-// function changeNickname() {
-//     const nickname = prompt('Choose your nickname');
-
-//     if (nickname && nickname.trim()) {
-//         socket.emit('set_username', nickname.trim());
-//     }
-// }
-
-// changeNickname();
-
-
-// const socket = io();
-
-// const messages = document.getElementById('messages');
-// const form = document.getElementById('form');
-// const input = document.getElementById('input');
-
-// // Добавление сообщения на страницу
-// function addMessage(username, content) {
-//     const item = document.createElement('li');
-
-//     item.textContent = `${username}: ${content}`;
-
-//     messages.appendChild(item);
-
-//     window.scrollTo(0, document.body.scrollHeight);
-// }
-
-// // Получение истории сообщений
-// socket.on('all_messages', (msgArray) => {
-//     messages.innerHTML = '';
-
-//     msgArray.forEach(msg => {
-//         addMessage(msg.login, msg.content);
-//     });
-// });
-
-// // Отправка сообщения
-// form.addEventListener('submit', (event) => {
-//     event.preventDefault();
-
-//     const message = input.value.trim();
-
-//     if (!message) return;
-
-//     socket.emit('new_message', message);
-
-//     input.value = '';
-// });
-
-// // Получение новых сообщений
-// socket.on('message', (data) => {
-//     addMessage(data.username, data.message);
-// });
-
-// // Проверка подключения
-// socket.on('connect', () => {
-//     console.log('Connected to RoboChat');
-// });
-
-// // Ошибка авторизации
-// socket.on('connect_error', (error) => {
-//     if (error.message === 'Unauthorized') {
-//         window.location.replace('/login');
-//     }
-// });
-
-
-const socket = io({
-    auth: {
-        cookie: document.cookie
-    }
-});
-
+const socket = io();
 const messages = document.getElementById('messages');
 const form = document.getElementById('form');
 const input = document.getElementById('input');
 const logout = document.getElementById('logout');
+const connection = document.getElementById('connection-status');
+const connectionText = document.getElementById('connection-text');
+const emptyState = document.getElementById('empty-state');
+const sendButton = document.getElementById('send-button');
 
-// Add a message to the chat
-function addMessage(username, content) {
-    const item = document.createElement('li');
+const renderedMessageIds = new Set();
 
-    item.textContent = `${username}: ${content}`;
-
-    messages.appendChild(item);
-
-    window.scrollTo(0, document.body.scrollHeight);
+function updateEmptyState() {
+  emptyState?.classList.toggle('visible', messages.children.length === 0);
 }
 
-// Receive message history
-socket.on('all_messages', (msgArray) => {
-    messages.innerHTML = '';
+function scrollToLatest() {
+  messages.scrollTop = messages.scrollHeight;
+}
 
-    msgArray.forEach((msg) => { 
-        addMessage(msg.login, msg.content);
+function addMessage(username, content, id = null) {
+  if (id !== null && renderedMessageIds.has(String(id))) return;
+  if (id !== null) renderedMessageIds.add(String(id));
+
+  const item = document.createElement('li');
+  const author = document.createElement('span');
+  const body = document.createElement('span');
+
+  author.className = 'message-author';
+  author.textContent = username || 'User';
+  body.textContent = content;
+
+  item.append(author, body);
+  messages.appendChild(item);
+  updateEmptyState();
+  scrollToLatest();
+}
+
+socket.on('all_messages', messageList => {
+  messages.replaceChildren();
+  renderedMessageIds.clear();
+
+  if (Array.isArray(messageList)) {
+    messageList.forEach(message => {
+      addMessage(message.login, message.content, message.msg_id);
     });
+  }
+  updateEmptyState();
+  scrollToLatest();
+});
+
+socket.on('message', data => {
+  if (!data) return;
+  addMessage(data.username, data.message, data.id);
+});
+
+socket.on('connect', () => {
+  connection?.classList.add('online');
+  connection?.classList.remove('offline');
+  if (connectionText) connectionText.textContent = 'Connected';
+  sendButton.disabled = false;
+});
+
+socket.on('disconnect', () => {
+  connection?.classList.remove('online');
+  connection?.classList.add('offline');
+  if (connectionText) connectionText.textContent = 'Reconnecting…';
+  sendButton.disabled = true;
+});
+
+socket.on('connect_error', error => {
+  if (connectionText) connectionText.textContent = 'Connection error';
+  if (error.message === 'Unauthorized') {
+    window.location.replace('/login');
+  }
+});
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const message = input.value.trim();
+  if (!message || !socket.connected) return;
+
+  sendButton.disabled = true;
+  socket.emit('new_message', message, result => {
+    sendButton.disabled = !socket.connected;
+    if (result?.ok) {
+      input.value = '';
+      input.focus();
+    } else {
+      if (connectionText) connectionText.textContent = result?.error || 'Message failed';
+    }
+  });
 });
 
 logout.addEventListener('click', async () => {
-    try {
-        await fetch('/api/logout', { method: 'POST' });
-    } finally {
-        window.location.assign('/login');
-    }
+  logout.disabled = true;
+  try {
+    await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+  } finally {
+    socket.disconnect();
+    window.location.assign('/login');
+  }
 });
 
-// Send a message
-form.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    const message = input.value.trim();
-
-    if (!message) return;
-
-    socket.emit('new_message', message);
-
-    input.value = '';
-});
-
-// Receive new messages
-socket.on('message', (data) => {
-    addMessage(data.username, data.message);
-});
-
-// Check connection
-socket.on('connect', () => {
-    console.log('Connected to RoboChat');
-});
-
-// Check authorization
-socket.on('connect_error', (error) => {
-    if (error.message === 'Unauthorized') {
-        window.location.replace('/login');
-    }
-});
-
-// Change nickname
-function changeNickname() {
-    const nickname = prompt('Choose your nickname');
-
-    if (nickname && nickname.trim()) {
-        socket.emit('set_username', nickname.trim());
-    }
-}
+updateEmptyState();
