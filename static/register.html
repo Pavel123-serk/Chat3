@@ -1,31 +1,33 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RoboChat</title>
-    <link rel="stylesheet" href="/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Create account · RoboChat</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-    <main>
-        <header class="header">
-            <h1>RoboChat</h1>
-        </header>
-       <form class="register-form" id="register-form">
-            <div class="register-form_container">
-                <label for="login" class="register-form_label">Login</label>
-                <input type="text" id="login" name="login" class="register-form_input" placeholder="Enter your login" required>
-
-                <label for="password" class="register-form_label">Password</label>
-                <input type="password" id="password" name="password" class="register-form_input" placeholder="Enter your password" required>
-
-                <label for="passwordRepeat" class="register-form_label">Repeat password</label>
-                <input type="password" id="passwordRepeat" name="passwordRepeat" class="register-form_input" placeholder="Repeat your password" required>
-                <button type="submit" class="register-form_button">Submit</button>
-            </div>
-        </form>
-    </main>
+<body class="auth-page">
+  <main class="auth-layout">
+    <a class="brand auth-brand" href="/register"><span class="brand-mark">R</span><span>RoboChat</span></a>
+    <section class="auth-card">
+      <p class="eyebrow">GET STARTED</p>
+      <h1>Create account</h1>
+      <p class="auth-description">Create your account and join the conversation.</p>
+      <form id="register-form" class="auth-form">
+        <label for="login">Username</label>
+        <input id="login" name="login" type="text" placeholder="3–20 letters, numbers or _" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" maxlength="100" required>
+        <label for="passwordRepeat">Confirm password</label>
+        <input id="passwordRepeat" name="passwordRepeat" type="password" placeholder="Repeat your password" autocomplete="new-password" minlength="6" maxlength="100" required>
+        <p class="form-message" id="form-message" role="alert"></p>
+        <button class="button button-primary button-full" type="submit">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+    </section>
+    <p class="auth-footer">Simple conversations. Wherever you are.</p>
+  </main>
+  <script src="/auth.js" defer></script>
 </body>
-<script src="auth.js"></script>
 </html>
